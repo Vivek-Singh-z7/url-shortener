@@ -1,2 +1,47 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import HTTPException, status, APIRouter
+from app.schemas.url import URLCreate
+from app.schemas.url import URLResponse
+from app.services import url_service
 
+
+
+router = APIRouter(
+  prefix="/urls",
+  tags=["URLS"]
+)
+
+
+
+@router.post("/", response_model=URLResponse, status_code=status.HTTP_201_CREATED)
+def create_url(url: URLCreate):
+  
+  original_url = str(url.original_url)
+  
+  try:
+    response =  url_service.insert_url(original_url)
+    
+    if not response:
+      raise HTTPException(
+        status_code= status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="URL Creation Failed"
+      )
+      
+    else:
+      return {
+        "id": response[0],
+        "original_url": response[1],
+        "short_code": response[2]
+      }
+  except HTTPException:
+    raise
+  
+  except Exception as err:
+    
+    print(f"error :{err}")
+    
+    raise HTTPException(
+      status_code= status.HTTP_500_INTERNAL_SERVER_ERROR,
+      detail=f"Internal Server Error, {err}"
+    )
+  
+  

@@ -10,12 +10,12 @@ def gen_short_code() -> str:
     
     chars = ["qwertyuiopasdfghjklzxcvbnm","123456789"]
     
-    for i in range(2):
+    for _ in range(2):
       idx = 0
       code.append(chars[idx][random.randint(0,len(chars[idx])-1)])
       
 
-    for i in range(length-2):
+    for _ in range(length-2):
       idx = random.randint(0,len(chars)-1)
       code.append(chars[idx][random.randint(0,len(chars[idx])-1)])
     
