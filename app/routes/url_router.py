@@ -2,6 +2,7 @@ from fastapi import HTTPException, status, APIRouter
 from app.schemas.url import URLCreate
 from app.schemas.url import URLResponse
 from app.services import url_service
+from app.services import short_code as code
 
 
 router = APIRouter(
@@ -48,21 +49,51 @@ def create_url(url: URLCreate):
 @router.get("/view/{short_code}")
 def view_original_url_by_code(short_code: str):
   try:
-    response = url_service.view_original_url(short_code)
+    if code.chech_code(short_code):
+      response = url_service.view_original_url(short_code)
 
-    if not response:
-      raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="url not found"
-      )
+      if not response:
+        raise HTTPException(
+          status_code=status.HTTP_404_NOT_FOUND,
+          detail="url not found"
+        )
     
-    return response
+      return response
   
   except HTTPException:
     raise
 
   except Exception as err:
     print(f"error : {err}")
+    raise HTTPException(
+      status_code= status.HTTP_500_INTERNAL_SERVER_ERROR,
+      detail=f"Internal Server Error, {err}"
+    )
+    
+
+@router.delete("/{short_code}")
+def delete_url(short_code : str):
+  try:
+    if code.chech_code(short_code):
+      response = url_service.del_url_by_code(short_code)
+      
+      if not response:
+        raise HTTPException(
+          status_code=status.HTTP_404_NOT_FOUND,
+          detail="not found"
+        )
+    
+      return {
+        "message": "url deleted successfully",
+        "ditail": response
+      }
+
+  except HTTPException:
+    raise
+  
+  except Exception as err:
+    print(f"error : {err}")
+    
     raise HTTPException(
       status_code= status.HTTP_500_INTERNAL_SERVER_ERROR,
       detail=f"Internal Server Error, {err}"

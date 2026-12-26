@@ -69,20 +69,50 @@ def view_original_url(short_code: str) -> dict | None:
           """,(short_code,)
         )
 
-        db_respone = cur.fetchone()
+        db_response = cur.fetchone()
         
-    if not db_respone:
+    if not db_response:
       return None
     
     return {
-      "id" : db_respone[0],
-      "original_url":db_respone[1],
-      "short_code": db_respone[2],
-      "created_at": db_respone[3],
-      "expire_at": db_respone[4],
-      "click_count": db_respone[5]
+      "id" : db_response[0],
+      "original_url":db_response[1],
+      "short_code": db_response[2],
+      "created_at": db_response[3],
+      "expire_at": db_response[4],
+      "click_count": db_response[5]
     }
   
   except Exception as err:
     print(err)
       
+      
+def del_url_by_code(short_code: str) -> dict | None:
+  try:
+    with get_connection() as conn:
+      with conn.cursor() as cur:
+        cur.execute(
+          """
+          DELETE FROM urls
+          WHERE short_code = %s
+          RETURNING id, original_url, short_code, created_at, expires_at, click_count;
+          """,(short_code,)
+        )
+      
+        db_response = cur.fetchone()
+        
+      conn.commit()
+    
+    if not db_response:
+      return None
+    
+    return {
+      "id" : db_response[0],
+      "original_url":db_response[1],
+      "short_code": db_response[2],
+      "created_at": db_response[3],
+      "expire_at": db_response[4],
+      "click_count": db_response[5]
+    }
+  except Exception as err:
+    print(err)

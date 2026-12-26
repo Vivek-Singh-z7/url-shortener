@@ -39,4 +39,9 @@ def get_short_code() -> str:
         if not res:
           return code
 
-  
+
+def chech_code(short_code: str) -> bool:
+  if len(short_code) == 8:
+    return True
+  else:
+    return False
