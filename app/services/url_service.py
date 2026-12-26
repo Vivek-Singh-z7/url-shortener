@@ -56,3 +56,33 @@ def get_original_url(short_code: str) -> str | None:
 
   except Exception as err:
     print(err)
+    
+
+def view_original_url(short_code: str) -> dict | None:
+  try:
+    with get_connection() as conn:
+      with conn.cursor() as cur:
+        cur.execute(
+          """
+          SELECT * FROM urls
+          WHERE short_code = %s;
+          """,(short_code,)
+        )
+
+        db_respone = cur.fetchone()
+        
+    if not db_respone:
+      return None
+    
+    return {
+      "id" : db_respone[0],
+      "original_url":db_respone[1],
+      "short_code": db_respone[2],
+      "created_at": db_respone[3],
+      "expire_at": db_respone[4],
+      "click_count": db_respone[5]
+    }
+  
+  except Exception as err:
+    print(err)
+      

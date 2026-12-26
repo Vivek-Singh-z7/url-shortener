@@ -4,7 +4,6 @@ from app.schemas.url import URLResponse
 from app.services import url_service
 
 
-
 router = APIRouter(
   prefix="/urls",
   tags=["URLS"]
@@ -45,3 +44,26 @@ def create_url(url: URLCreate):
     )
   
   
+
+@router.get("/view/{short_code}")
+def view_original_url_by_code(short_code: str):
+  try:
+    response = url_service.view_original_url(short_code)
+
+    if not response:
+      raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="url not found"
+      )
+    
+    return response
+  
+  except HTTPException:
+    raise
+
+  except Exception as err:
+    print(f"error : {err}")
+    raise HTTPException(
+      status_code= status.HTTP_500_INTERNAL_SERVER_ERROR,
+      detail=f"Internal Server Error, {err}"
+    )
